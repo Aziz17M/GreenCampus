@@ -1,0 +1,4 @@
+# Lancement autonome sans Eureka ni Config Server
+eureka:
+  client:
+    enabled: false

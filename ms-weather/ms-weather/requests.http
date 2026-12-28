@@ -1,0 +1,40 @@
+### 1. Créer une campagne (ms-campaign)
+POST http://localhost:8082/campaigns
+Content-Type: application/json
+
+{"title": "Plantation de printemps", "date": "2027-04-10", "treeGoal": 100, "maxPlaces": 20, "siteId": 1}
+
+### 2. Créer un bénévole (ms-volunteer)
+POST http://localhost:8081/volunteers
+Content-Type: application/json
+
+{"firstName": "Amine", "lastName": "Ben Ali", "email": "amine@example.com"}
+
+### 3. L'inscrire à la campagne 1
+POST http://localhost:8081/volunteers/1/registrations
+Content-Type: application/json
+
+{"campaignId": 1}
+
+### 4. Conseil pour la campagne (ms-weather)
+GET http://localhost:8085/weather/campaigns/1/advice
+
+### 5. Conseils pour toutes les campagnes du bénévole
+GET http://localhost:8085/weather/volunteers/1/advice
+
+### 6. Conseil pour une date, avant de créer la campagne
+GET http://localhost:8085/weather/advice?date=2027-01-15
+
+### 7. Classement des mois
+GET http://localhost:8085/weather/best-months
+
+### 8. Historique
+GET http://localhost:8085/weather/days?from=2026-04-01&to=2026-04-07
+
+### 9. Modifier les seuils
+PUT http://localhost:8085/weather/rules
+Content-Type: application/json
+
+{"minTemperature": 2, "maxTemperature": 28, "maxRainMm": 8, "maxWindKmh": 30}
+
+### Panne : arrêter ms-campaign, puis relancer la requête 4 (fromHistory doit valoir true)

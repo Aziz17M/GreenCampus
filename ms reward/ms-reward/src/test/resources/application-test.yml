@@ -1,0 +1,21 @@
+# Profil de test : base H2 en memoire, Eureka / Kafka / Config Server desactives par defaut.
+# Les tests d'integration activent le consommateur Kafka et pointent vers le broker embarque.
+spring:
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:reward_test_db;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  kafka:
+    listener:
+      auto-startup: false
+
+eureka:
+  client:
+    enabled: false

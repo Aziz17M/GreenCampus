@@ -1,0 +1,6 @@
+# Test sans Eureka : ms-campaign appelé directement (adapter le port)
+eureka:
+  client:
+    enabled: false
+ms-campaign:
+  url: http://localhost:8082

@@ -1,0 +1,92 @@
+server:
+  port: ${SERVER_PORT:8084}
+
+spring:
+  application:
+    name: ms-reward
+  profiles:
+    # Sans profil explicite, on utilise le profil "docker" (configuration via Config Server optionnel).
+    default: docker
+
+  datasource:
+    url: ${REWARD_DB_URL:jdbc:postgresql://localhost:5432/reward_db}
+    username: ${REWARD_DB_USERNAME:reward}
+    password: ${REWARD_DB_PASSWORD:reward}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ms-reward
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    listener:
+      ack-mode: record
+      missing-topics-fatal: false
+
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+greencampus:
+  kafka:
+    tree-planted-topic: ${TREE_PLANTED_TOPIC:tree-planted}
+  reward:
+    points-per-tree: ${POINTS_PER_TREE:10}
+    badges:
+      - code: FOREST_STARTER
+        name: Forest Starter
+        threshold: 20
+      - code: GREEN_GUARDIAN
+        name: Green Guardian
+        threshold: 100
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  info:
+    env:
+      enabled: true
+  # Traçage distribue Zipkin
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_ENDPOINT:http://localhost:9411/api/v2/spans}
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLER_PROBABILITY:1.0}
+
+info:
+  app:
+    name: ms-reward
+    description: GreenCampus - points, badges et classement des benevoles
+    version: 1.0.0
+
+logging:
+  level:
+    com.greencampus.reward: INFO

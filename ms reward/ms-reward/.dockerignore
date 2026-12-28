@@ -1,0 +1,11 @@
+# Contexte de build Docker (a placer a la racine de ms-reward)
+target/
+.git/
+.gitignore
+.idea/
+*.iml
+*.log
+data/
+docker-compose.yml
+scripts/
+README.md

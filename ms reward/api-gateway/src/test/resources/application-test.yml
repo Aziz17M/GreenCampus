@@ -1,0 +1,12 @@
+# Profil de test : pas de Config Server, pas d'Eureka, secret JWT dedie aux tests.
+spring:
+  cloud:
+    config:
+      enabled: false
+eureka:
+  client:
+    enabled: false
+greencampus:
+  gateway:
+    jwt:
+      secret: test-secret-key-for-gateway-integration-tests-0123456789

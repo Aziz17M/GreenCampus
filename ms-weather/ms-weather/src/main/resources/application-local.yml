@@ -1,0 +1,12 @@
+# Test sans Eureka : les services sont appelés directement
+eureka:
+  client:
+    enabled: false
+management:
+  tracing:
+    sampling:
+      probability: 0.0
+ms-campaign:
+  url: http://localhost:8082
+ms-volunteer:
+  url: http://localhost:8081

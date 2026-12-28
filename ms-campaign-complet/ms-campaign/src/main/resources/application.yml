@@ -1,0 +1,62 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: ms-campaign
+  config:
+    import: "optional:configserver:${CONFIG_URL:http://localhost:8888}"
+  datasource:
+    url: jdbc:h2:mem:campaign_db
+  jpa:
+    hibernate:
+      ddl-auto: update
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        max.block.ms: 2000
+        spring.json.add.type.headers: false
+    template:
+      observation-enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  cloud:
+    circuitbreaker:
+      resilience4j:
+        disable-time-limiter: true
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 2000
+            readTimeout: 2000
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 5
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        ignore-exceptions:
+          - feign.FeignException$NotFound
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,circuitbreakers
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      zipkin:
+        endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
+app:
+  kafka:
+    topic: tree-planted

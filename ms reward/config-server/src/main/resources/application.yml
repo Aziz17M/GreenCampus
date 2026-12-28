@@ -1,0 +1,41 @@
+server:
+  port: ${SERVER_PORT:8888}
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    # Backend "native" : les configurations sont lues dans le dossier config-repo/
+    # (pas besoin de depot Git pour le projet)
+    active: ${CONFIG_PROFILE:native}
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: ${CONFIG_REPO_LOCATION:file:./config-repo/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: config-server
+    description: GreenCampus - configuration centralisee (Spring Cloud Config, backend native)
+    version: 1.0.0
+
+logging:
+  level:
+    org.springframework.cloud.config: INFO

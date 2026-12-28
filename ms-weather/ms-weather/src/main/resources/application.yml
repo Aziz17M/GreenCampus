@@ -1,0 +1,58 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: ms-weather
+  config:
+    import: "optional:configserver:${CONFIG_URL:http://localhost:8888}"
+  datasource:
+    url: jdbc:h2:mem:weather_db
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 2000
+            readTimeout: 2000
+    circuitbreaker:
+      resilience4j:
+        disable-time-limiter: true   # le timeout de 2 s est géré par Feign
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        ignore-exceptions:
+          - feign.FeignException$NotFound
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,circuitbreakers
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      zipkin:
+        endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
+
+app:
+  weather:
+    csv: classpath:data/weather.csv
+    location: "Bâle"      # doit être le nom écrit dans la ligne "location" du CSV
+    window-days: 7        # jours comparés avant et après la date de la campagne

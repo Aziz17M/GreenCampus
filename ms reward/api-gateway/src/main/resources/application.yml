@@ -1,0 +1,202 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  profiles:
+    # Sans profil explicite, on utilise le profil "docker" (configuration via Config Server optionnel).
+    default: docker
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 2000      # 2 s pour etablir la connexion
+            response-timeout: 5s       # 5 s max pour la reponse d'un microservice
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowed-origin-patterns: "*"
+                allowed-methods: [GET, POST, PUT, DELETE, OPTIONS]
+                allowed-headers: "*"
+                max-age: 3600
+          routes:
+            # --- ms-reward : /api/rewards/** et /api/badges/** -> /rewards/** et /badges/** ---
+            - id: ms-reward
+              uri: lb://ms-reward
+              predicates:
+                - Path=/api/rewards/**,/api/badges/**
+              filters:
+                - StripPrefix=1
+                # Resilience4J : disjoncteur + repli 503 si le service est en panne ou trop lent
+                - name: CircuitBreaker
+                  args:
+                    name: rewardCircuitBreaker
+                    fallbackUri: forward:/fallback/ms-reward
+                # Retry (1 tentative) pour les GET en cas d'erreur reseau/timeout
+                - name: Retry
+                  args:
+                    retries: 1
+                    methods: GET
+                    exceptions:
+                      - java.io.IOException
+                      - java.util.concurrent.TimeoutException
+
+            # --- ms-volunteer : /api/volunteers/** et /api/registrations/** -> /volunteers/** et /registrations/** ---
+            - id: ms-volunteer
+              uri: lb://ms-volunteer
+              predicates:
+                - Path=/api/volunteers/**,/api/registrations/**
+              filters:
+                - StripPrefix=1
+                # Resilience4J : disjoncteur + repli 503 si le service est en panne ou trop lent
+                - name: CircuitBreaker
+                  args:
+                    name: volunteerCircuitBreaker
+                    fallbackUri: forward:/fallback/ms-volunteer
+                # Retry (1 tentative) pour les GET en cas d'erreur reseau/timeout
+                - name: Retry
+                  args:
+                    retries: 1
+                    methods: GET
+                    exceptions:
+                      - java.io.IOException
+                      - java.util.concurrent.TimeoutException
+
+            # --- ms-campaign : /api/campaigns/** -> /campaigns/** ---
+            - id: ms-campaign
+              uri: lb://ms-campaign
+              predicates:
+                - Path=/api/campaigns/**
+              filters:
+                - StripPrefix=1
+                # Resilience4J : disjoncteur + repli 503 si le service est en panne ou trop lent
+                - name: CircuitBreaker
+                  args:
+                    name: campaignCircuitBreaker
+                    fallbackUri: forward:/fallback/ms-campaign
+                # Retry (1 tentative) pour les GET en cas d'erreur reseau/timeout
+                - name: Retry
+                  args:
+                    retries: 1
+                    methods: GET
+                    exceptions:
+                      - java.io.IOException
+                      - java.util.concurrent.TimeoutException
+
+            # --- ms-site : /api/sites/** -> /sites/** ---
+            - id: ms-site
+              uri: lb://ms-site
+              predicates:
+                - Path=/api/sites/**
+              filters:
+                - StripPrefix=1
+                # Resilience4J : disjoncteur + repli 503 si le service est en panne ou trop lent
+                - name: CircuitBreaker
+                  args:
+                    name: siteCircuitBreaker
+                    fallbackUri: forward:/fallback/ms-site
+                # Retry (1 tentative) pour les GET en cas d'erreur reseau/timeout
+                - name: Retry
+                  args:
+                    retries: 1
+                    methods: GET
+                    exceptions:
+                      - java.io.IOException
+                      - java.util.concurrent.TimeoutException
+
+            # --- ms-weather : /api/weather/** -> /weather/** ---
+            - id: ms-weather
+              uri: lb://ms-weather
+              predicates:
+                - Path=/api/weather/**
+              filters:
+                - StripPrefix=1
+                # Resilience4J : disjoncteur + repli 503 si le service est en panne ou trop lent
+                - name: CircuitBreaker
+                  args:
+                    name: weatherCircuitBreaker
+                    fallbackUri: forward:/fallback/ms-weather
+                # Retry (1 tentative) pour les GET en cas d'erreur reseau/timeout
+                - name: Retry
+                  args:
+                    retries: 1
+                    methods: GET
+                    exceptions:
+                      - java.io.IOException
+                      - java.util.concurrent.TimeoutException
+
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+# Parametres de resilience (Resilience4J) utilises par le filtre CircuitBreaker de la Gateway
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 3s
+        cancel-running-future: true
+
+# Securite : JWT + comptes de demonstration (a remplacer par une vraie base / OAuth2 en production)
+greencampus:
+  gateway:
+    jwt:
+      secret: ${JWT_SECRET:greencampus-dev-secret-key-change-me-0123456789}
+      issuer: ${JWT_ISSUER:greencampus-gateway}
+      ttl: ${JWT_TTL:1h}
+    users:
+      - username: benevole
+        password: ${DEMO_BENEVOLE_PASSWORD:benevole123}
+        roles: [BENEVOLE]
+        volunteerId: 1
+      - username: organisateur
+        password: ${DEMO_ORGANISATEUR_PASSWORD:organisateur123}
+        roles: [ORGANISATEUR]
+        volunteerId: 2
+      - username: admin
+        password: ${DEMO_ADMIN_PASSWORD:admin123}
+        roles: [ADMINISTRATEUR]
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,gateway
+  endpoint:
+    health:
+      probes:
+        enabled: true
+    gateway:
+      access: unrestricted
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: api-gateway
+    description: GreenCampus - API Gateway (routage, securite JWT, resilience)
+    version: 1.0.0
+
+logging:
+  level:
+    com.greencampus.gateway: INFO

@@ -1,0 +1,19 @@
+# Configuration centralisee de ms-reward (surchargeable par variables d'environnement).
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+greencampus:
+  kafka:
+    tree-planted-topic: ${TREE_PLANTED_TOPIC:tree-planted}
+  reward:
+    # Nombre de points par arbre plante
+    points-per-tree: ${POINTS_PER_TREE:10}
+    # Seuils des badges (nombre cumule d'arbres)
+    badges:
+      - code: FOREST_STARTER
+        name: Forest Starter
+        threshold: 20
+      - code: GREEN_GUARDIAN
+        name: Green Guardian
+        threshold: 100

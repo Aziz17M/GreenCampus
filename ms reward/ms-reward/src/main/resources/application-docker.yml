@@ -1,0 +1,10 @@
+# Profil "docker" (utilise par docker-compose) : recupere la configuration aupres du Config Server.
+# Le Config Server est optionnel : s'il est indisponible, les valeurs locales de application.yml s'appliquent.
+spring:
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://config-server:8888}
+
+management:
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_ENDPOINT:http://zipkin:9411/api/v2/spans}

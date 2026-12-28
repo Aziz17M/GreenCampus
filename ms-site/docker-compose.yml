@@ -1,0 +1,32 @@
+# Lance ms-site et sa base seuls (test individuel).
+# Le docker-compose commun de l'équipe reprend les deux services ci-dessous.
+services:
+  site-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: site_db
+      POSTGRES_USER: ${SITE_DB_USER:-site}
+      POSTGRES_PASSWORD: ${SITE_DB_PASSWORD:-site}
+    volumes: ["site-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d site_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ms-site:
+    build: .
+    ports: ["8083:8083"]
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+      CONFIG_URL: http://config-server:8888
+      ZIPKIN_URL: http://zipkin:9411/api/v2/spans
+      SPRING_DATASOURCE_URL: jdbc:postgresql://site-db:5432/site_db
+      SPRING_DATASOURCE_USERNAME: ${SITE_DB_USER:-site}
+      SPRING_DATASOURCE_PASSWORD: ${SITE_DB_PASSWORD:-site}
+    depends_on:
+      site-db:
+        condition: service_healthy
+
+volumes:
+  site-data:

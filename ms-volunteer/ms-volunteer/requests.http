@@ -1,0 +1,20 @@
+### Créer un bénévole
+POST http://localhost:8081/volunteers
+Content-Type: application/json
+
+{"firstName": "Amine", "lastName": "Ben Ali", "email": "amine@example.com"}
+
+### Consulter le bénévole
+GET http://localhost:8081/volunteers/1
+
+### S'inscrire à la campagne 3
+POST http://localhost:8081/volunteers/1/registrations
+Content-Type: application/json
+
+{"campaignId": 3}
+
+### Mes inscriptions
+GET http://localhost:8081/volunteers/1/registrations
+
+### Annuler
+DELETE http://localhost:8081/registrations/1

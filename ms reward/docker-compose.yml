@@ -1,0 +1,75 @@
+# Demarrage autonome de ms-reward (a integrer ensuite dans le docker-compose global du projet).
+#   docker compose up --build -d
+#   ./scripts/send-tree-planted.sh 1 1 5
+#   curl http://localhost:8084/rewards/1
+services:
+
+  reward-db:
+    image: postgres:16-alpine
+    container_name: greencampus-reward-db
+    environment:
+      POSTGRES_DB: reward_db
+      POSTGRES_USER: reward
+      POSTGRES_PASSWORD: reward
+    ports:
+      - "5432:5432"
+    volumes:
+      - reward-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reward -d reward_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: greencampus-kafka
+    hostname: kafka
+    ports:
+      # 9092 : services dans Docker et services lances sur l'hote (defaut des application.yml)
+      - "9092:9092"
+      # 29092 : alias pour les scripts hors Docker
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+
+  ms-reward:
+    build: .
+    container_name: greencampus-ms-reward
+    ports:
+      - "8084:8084"
+    environment:
+      REWARD_DB_URL: jdbc:postgresql://reward-db:5432/reward_db
+      REWARD_DB_USERNAME: reward
+      REWARD_DB_PASSWORD: reward
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      TREE_PLANTED_TOPIC: tree-planted
+      POINTS_PER_TREE: "10"
+      # passer a "true" (et renseigner EUREKA_URL) une fois le serveur Eureka du projet lance
+      EUREKA_ENABLED: "false"
+    depends_on:
+      reward-db:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+volumes:
+  reward-db-data:

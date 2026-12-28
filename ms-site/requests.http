@@ -1,0 +1,30 @@
+### Ajouter un site (administrateur)
+POST http://localhost:8083/sites
+Content-Type: application/json
+
+{
+  "name": "Jardin Sud",
+  "latitude": 36.78,
+  "longitude": 10.19,
+  "areaSqm": 4000,
+  "capacity": 800,
+  "soilType": "Limoneux"
+}
+
+### Lister tous les sites
+GET http://localhost:8083/sites
+
+### C3 : lister les sites disponibles (sites CLOSED absents)
+GET http://localhost:8083/sites?available=true
+
+### Contrat ms-campaign : GET /sites/{id} -> {id, capacity, status: "AVAILABLE"}
+GET http://localhost:8083/sites/1
+
+### Ouvrir ou fermer un site (administrateur)
+PUT http://localhost:8083/sites/2/status
+Content-Type: application/json
+
+{"status": "CLOSED"}
+
+### Site introuvable -> 404
+GET http://localhost:8083/sites/999

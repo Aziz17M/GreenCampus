@@ -1,0 +1,8 @@
+# Configuration centralisee de l'API Gateway.
+greencampus:
+  gateway:
+    jwt:
+      # Cle HMAC HS256 : au moins 32 caracteres. A remplacer en production via JWT_SECRET.
+      secret: ${JWT_SECRET:greencampus-dev-secret-key-change-me-0123456789}
+      issuer: ${JWT_ISSUER:greencampus-gateway}
+      ttl: ${JWT_TTL:1h}
