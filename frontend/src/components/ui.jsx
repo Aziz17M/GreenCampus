@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
 import Icon from './Icon.jsx';
 
 const STATUS = {
@@ -30,7 +32,20 @@ export function Button({ variant = 'primary', size = 'md', icon, children, class
 }
 
 export function Card({ children, className = '', ...props }) {
-  return <section className={`card ${className}`} {...props}>{children}</section>;
+  const ref = useRef(null);
+  // Effet « spotlight » : un halo suit le curseur sur la carte.
+  const handleMove = (e) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    el.style.setProperty('--my', `${e.clientY - r.top}px`);
+  };
+  return (
+    <section ref={ref} className={`card ${className}`} {...props} onMouseMove={handleMove}>
+      {children}
+    </section>
+  );
 }
 
 export function CardTitle({ icon, title, subtitle, actions }) {
@@ -82,12 +97,33 @@ export function ProgressBar({ value = 0, max = 100, tone = 'green' }) {
 }
 
 export function StatCard({ icon, label, value, detail, tone = 'green' }) {
+  const valueRef = useRef(null);
+  const numeric = typeof value === 'number' && Number.isFinite(value);
+
+  // Compteur anime (GSAP) quand la valeur change.
+  useEffect(() => {
+    const el = valueRef.current;
+    if (!el) return undefined;
+    if (!numeric || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = String(value);
+      return undefined;
+    }
+    const counter = { v: 0 };
+    const tween = gsap.to(counter, {
+      v: value,
+      duration: value === 0 ? 0.01 : 1.1,
+      ease: 'power3.out',
+      onUpdate: () => { el.textContent = String(Math.round(counter.v)); },
+    });
+    return () => tween.kill();
+  }, [value, numeric]);
+
   return (
     <div className={`stat stat-${tone}`}>
       <span className="stat-icon"><Icon name={icon} size={20} /></span>
-      <div>
+      <div className="stat-body">
         <span className="stat-label">{label}</span>
-        <strong className="stat-value">{value}</strong>
+        <strong className="stat-value" ref={valueRef}>{numeric ? 0 : value}</strong>
         {detail && <span className="stat-detail">{detail}</span>}
       </div>
     </div>

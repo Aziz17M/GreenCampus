@@ -14,7 +14,7 @@ Architecture microservices Spring Boot 4 / Java 21 :
 | `ms-weather` | 8085 | Conseils saisonniers de plantation |
 | `zipkin` | 9411 | Traçage distribué |
 | `kafka` | 9092 / 29092 | Bus d'événements `tree-planted` |
-| `frontend` | 3000 | Interface web React (Vite), thème « Forêt & Terre » |
+| `frontend` | 3000 | Interface web React (Vite), thème « Forêt de brume » |
 
 ## Démarrage complet
 
@@ -33,7 +33,6 @@ npm run dev
 ```
 
 `npm run build` génère la version de production dans `frontend/dist/` (`npm run preview` pour la servir).
-L'ancienne interface HTML/CSS/JS pur est conservée dans `frontend/legacy/` à titre de référence.
 
 - Eureka : http://localhost:8761
 - Gateway : http://localhost:8080/api (le frontend se connecte automatiquement avec `admin / admin123` ;

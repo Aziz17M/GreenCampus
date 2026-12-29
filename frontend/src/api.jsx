@@ -110,7 +110,10 @@ export function ApiProvider({ children }) {
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = text; }
 
-    if (response.status === 401 && mode === 'gateway') {
+    // Ne pas effacer le jeton sur le 401 d'une requete envoyee SANS jeton :
+    // ces requetes partent avant la fin de la connexion automatique et leur
+    // reponse tardive effacerait le JWT qui vient d'etre enregistre.
+    if (response.status === 401 && mode === 'gateway' && token) {
       clearAuth();
       throw new Error('Session Gateway expirée — reconnectez-vous');
     }

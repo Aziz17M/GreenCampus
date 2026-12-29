@@ -1,10 +1,10 @@
 # Frontend GreenCampus (React + Vite)
 
-Interface web React 19 construite avec Vite, au thème **« Forêt & Terre »** (vert forêt profond,
-vert feuille, crème chaud, accents ciel/or). Elle consomme les 5 microservices du projet :
-**ms-site**, **ms-campaign**, **ms-volunteer**, **ms-weather** et **ms-reward**.
-
-L'ancienne interface en HTML/CSS/JavaScript pur est archivée dans `frontend/legacy/`.
+Interface web React 19 construite avec Vite, au thème **« Forêt de brume »** (vert sapin profond,
+sauge pâle, ivoire, accents or et terre cuite) posé sur une photo de conifères brumeuse. Aucun
+WebGL : le fond et les animations sont composités en CSS/GSAP pour rester fluides. Elle consomme
+les 5 microservices du projet : **ms-site**, **ms-campaign**, **ms-volunteer**, **ms-weather**
+et **ms-reward**.
 
 ## Lancer
 
@@ -28,16 +28,19 @@ npm run preview    # sert dist/ sur http://localhost:3000
 ```
 index.html
 vite.config.js
+public/
+  hero-forest.jpg       # photo de forêt brumeuse (Unsplash, licence libre) : fond du hero et du site
 src/
   main.jsx              # point d'entrée React
-  App.jsx               # coque : barre latérale, en-tête, mode API, connexion JWT
+  App.jsx               # coque : en-tête à pilules, onglets, dock flottant, mode API, connexion JWT
   api.jsx               # contexte ApiProvider : URL des services, JWT, toasts
-  styles.css            # thème « Forêt & Terre » + responsive
+  forest.jsx            # fond photo statique (voiles, halo, brume), barre de progression, défilement doux natif
+  styles.css            # thème « Forêt de brume » + responsive
   components/
     Icon.jsx            # icônes SVG
     ui.jsx              # Card, Button, Badge, Field, StatCard, ProgressBar, AdviceBox, toasts
   views/
-    Overview.jsx        # tableau de bord, état des 5 services, parcours guidé
+    Overview.jsx        # hero (photo de forêt), chiffres clés, état des 5 services, parcours guidé
     Sites.jsx           # création / fermeture / ouverture de sites
     Campaigns.jsx       # campagnes + enregistrement de plantations (Kafka)
     Volunteers.jsx      # comptes bénévoles et inscriptions
